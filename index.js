@@ -3,14 +3,22 @@ const express = require('express')
 const cors = require('cors')
 const morgan = require('morgan')
 const dotenv = require('dotenv')
+const mongoose = require('mongoose')
+const Article = require('./modeles/article.modele')
+
+
 
 dotenv.config()
+const PORT = process.env.port
+const URL_mongodb = process.env.URL_mongodb
 
-
+mongoose.connect(URL_mongodb)
+    .then(() => console.log("Connected to MongoDB"))
+    .catch(err => console.log("Error connecting to MongoDB:", err))
 //database
-const db_users=[]
 
-const PORT = process.env.PORT
+
+
 const app = express()
 
 app.use(express.json())
@@ -24,12 +32,24 @@ app.get('/api/users',(req,res)=>{
 })
 
 //CREATE USER
-app.post('/api/user',(req,res)=>{
-    const {username, email, photo, password} = req.body
-    const user = {id:db_users.length,username,email,photo,password}
-    db_users.push(user)
-    res.json(user)
-})
+app.post('/api/articles',((req,res)=>{
+const {title, content, author, likes} = req.body
+try {
+    const newArticle = new Article()
+    newArticle.title = title
+    newArticle.content = content
+    newArticle.author = author
+    newArticle.likes = likes
+     newArticle.save()
+
+
+    res.json({message: "Article created successfully", data: newArticle})
+} catch (error) {
+    res.status(500).json({message: "Error creating article", error: error.message})
+   
+}
+}))
+
 //GET ONE USER
 app.get('/api/user/:id',(req,res)=>{
     const id = parseInt(req.params.id)
